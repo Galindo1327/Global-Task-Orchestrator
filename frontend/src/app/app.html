@@ -1,0 +1,131 @@
+<main class="min-h-screen bg-slate-100 px-4 py-8 text-slate-800">
+  <section class="mx-auto grid w-full max-w-5xl gap-6 lg:grid-cols-2">
+    <article class="rounded-xl bg-white p-6 shadow-sm">
+      <h1 class="text-2xl font-bold">Dashboard de Tareas</h1>
+      <p class="mt-1 text-sm text-slate-500">Agrega una tarea y visualiza actualizaciones inmediatamente.</p>
+
+      <form [formGroup]="taskForm" (ngSubmit)="submitTask()" class="mt-6 space-y-4">
+        <div>
+          <label for="title" class="mb-1 block text-sm font-medium">Título</label>
+          <input
+            id="title"
+            type="text"
+            formControlName="title"
+            data-cy="task-title-input"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+            placeholder="Ej. Implementar login"
+          />
+          @if (taskForm.controls.title.invalid && taskForm.controls.title.touched) {
+            <p class="mt-1 text-xs text-red-600">El título es obligatorio.</p>
+          }
+        </div>
+
+        <div>
+          <label for="description" class="mb-1 block text-sm font-medium">Descripción</label>
+          <textarea
+            id="description"
+            rows="4"
+            formControlName="description"
+            data-cy="task-description-input"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+            placeholder="Describe brevemente la tarea"
+          ></textarea>
+          @if (taskForm.controls.description.invalid && taskForm.controls.description.touched) {
+            <p class="mt-1 text-xs text-red-600">La descripción es obligatoria.</p>
+          }
+        </div>
+
+        <div>
+          <label for="status" class="mb-1 block text-sm font-medium">Estado</label>
+          <select
+            id="status"
+            formControlName="status"
+            data-cy="task-status-select"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+          >
+            <option value="pending">Pendiente</option>
+            <option value="completed">Completada</option>
+          </select>
+        </div>
+
+        <button
+          type="submit"
+          [disabled]="taskForm.invalid"
+          data-cy="task-submit-button"
+          class="w-full rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+        >
+          Agregar tarea
+        </button>
+      </form>
+    </article>
+
+    <article class="rounded-xl bg-white p-6 shadow-sm">
+      <div class="mb-4 flex items-center justify-between">
+        <h2 class="text-xl font-semibold">Lista de tareas</h2>
+        @if (isLoading$ | async) {
+          <span class="text-sm text-slate-500">Cargando...</span>
+        }
+      </div>
+
+      @if (error$ | async; as errorMessage) {
+        <p class="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {{ errorMessage }}
+        </p>
+      }
+
+      @if (tasks$ | async; as tasks) {
+        @if (tasks.length === 0) {
+          <p class="rounded-lg border border-dashed border-slate-300 px-3 py-6 text-center text-sm text-slate-500">
+            No hay tareas aún.
+          </p>
+        } @else {
+          <ul class="space-y-3">
+            @for (task of tasks; track trackByTaskId($index, task)) {
+              <li
+                class="rounded-lg border border-slate-200 p-4 transition hover:border-indigo-300"
+                data-cy="task-card"
+                (click)="toggleTaskActions(task.id)"
+              >
+                <div class="mb-2 flex items-center justify-between gap-3">
+                  <h3 class="font-medium">{{ task.title }}</h3>
+                  <span
+                    class="rounded-full px-2 py-1 text-xs font-semibold"
+                    [class.bg-amber-100]="task.status === 'pending'"
+                    [class.text-amber-700]="task.status === 'pending'"
+                    [class.bg-emerald-100]="task.status === 'completed'"
+                    [class.text-emerald-700]="task.status === 'completed'"
+                  >
+                    {{ task.status === 'pending' ? 'Pendiente' : 'Completada' }}
+                  </span>
+                </div>
+                <p class="text-sm text-slate-600">{{ task.description }}</p>
+
+                @if (isTaskSelected(task.id)) {
+                  <div class="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-3" (click)="$event.stopPropagation()">
+                    <span class="w-full text-xs font-semibold uppercase tracking-wide text-slate-500">Cambiar estado</span>
+                    <button
+                      type="button"
+                      class="rounded-md border border-slate-300 px-3 py-1.5 text-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      [disabled]="task.status === 'pending'"
+                      (click)="changeTaskStatus(task, 'pending')"
+                    >
+                      Pendiente
+                    </button>
+                    <button
+                      type="button"
+                      class="rounded-md border border-slate-300 px-3 py-1.5 text-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      [disabled]="task.status === 'completed'"
+                      (click)="changeTaskStatus(task, 'completed')"
+                    >
+                      Completada
+                    </button>
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        }
+      }
+    </article>
+  </section>
+</main>
