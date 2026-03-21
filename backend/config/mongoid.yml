@@ -297,3 +297,13 @@ test:
         read:
           mode: :primary
         max_pool_size: 1
+
+production:
+  clients:
+    default:
+      # Railway-friendly configuration: use a full Mongo connection URI.
+      # Priority: MONGO_URL -> MONGODB_URI.
+      uri: <%= ENV["MONGO_URL"] || ENV["MONGODB_URI"] || "mongodb://localhost:27017/backend_production" %>
+      options:
+        # Keep pool conservative for small staging/prod instances.
+        max_pool_size: 5
