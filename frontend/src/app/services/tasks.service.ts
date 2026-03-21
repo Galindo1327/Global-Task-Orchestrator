@@ -3,14 +3,15 @@ import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, Observable, EMPTY } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { CreateTaskPayload, Task, TaskStatus } from '../models/task.model';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class TasksService {
   private readonly http = inject(HttpClient);
-  // Base endpoint proxied to Rails backend.
-  private readonly apiUrl = '/tasks';
+  // Base endpoint for local proxy (dev) or absolute API host (prod).
+  private readonly apiUrl = `${environment.apiBaseUrl}/tasks`;
 
   // Local state container for task list.
   private readonly tasksSubject = new BehaviorSubject<Task[]>([]);
