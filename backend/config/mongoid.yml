@@ -302,8 +302,8 @@ production:
   clients:
     default:
       # Railway-friendly configuration: use a full Mongo connection URI.
-      # Priority: MONGO_URL -> MONGODB_URI.
-      uri: <%= ENV["MONGO_URL"] || ENV["MONGODB_URI"] || "mongodb://localhost:27017/backend_production" %>
+      # Priority: MONGO_URL -> MONGODB_URI -> MONGODB_URL.
+      uri: <%= ENV["MONGO_URL"] || ENV["MONGODB_URI"] || ENV["MONGODB_URL"] || "mongodb://localhost:27017/backend_production" %>
       options:
         # Keep pool conservative for small staging/prod instances.
         max_pool_size: 5
